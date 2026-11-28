@@ -9,9 +9,12 @@ use App\Core\Database as DB;
 /**
  * « En voiture ! » : le jeu d'équipage sur téléphone (dépôt séparé jeudrivers, serveur Node.js).
  *
- * L'appli remet à chaque participant un laissez-passer signé (HMAC-SHA256, clé partagée jeu.secret)
- * qui indique au jeu son prénom et son équipe. En fin de partie, le jeu renvoie le score de l'équipe,
- * signé avec la même clé. Seul le meilleur essai est gardé.
+ * L'appli remet à chaque participant un laissez-passer qui indique au jeu son prénom et son équipe.
+ * En fin de partie, le jeu renvoie le score de l'équipe. Seul le meilleur essai est gardé.
+ *
+ * Clé partagée facultative (jeu.secret = PERMIS_SECRET du jeu) : Sacha y a renoncé le 28/11/2026
+ * (pas d'enjeu de triche avec ce public). Si elle est renseignée des deux côtés, laissez-passer et
+ * scores sont signés (HMAC-SHA256) et vérifiés ; vide des deux côtés, rien n'est signé.
  *
  * Points au classement : 1 point par niveau franchi (niveau atteint − 1), plafonnés à points.voiture_max.
  */
@@ -27,7 +30,12 @@ final class Voiture
 
     public static function configured(): bool
     {
-        return self::gameUrl() !== '' && self::secret() !== '';
+        return self::gameUrl() !== '';
+    }
+
+    public static function signed(): bool
+    {
+        return self::secret() !== '';
     }
 
     public static function gameUrl(): string
@@ -62,7 +70,8 @@ final class Voiture
             'a'   => self::appUrl(),
             'exp' => time() + self::VALIDITE,
         ], JSON_UNESCAPED_UNICODE));
-        return self::gameUrl() . '/#jeton=' . $payload . '.' . self::b64(hash_hmac('sha256', $payload, self::secret(), true));
+        $sig = self::signed() ? '.' . self::b64(hash_hmac('sha256', $payload, self::secret(), true)) : '';
+        return self::gameUrl() . '/#jeton=' . $payload . $sig;
     }
 
     /** URL absolue de l'appli (pour le retour à « Mon espace » et l'envoi des scores). */

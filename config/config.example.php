@@ -39,8 +39,8 @@ return [
     // Jeu « En voiture ! » (dépôt jeudrivers, site Node.js séparé)
     'jeu' => [
         'url'    => '',   // adresse du jeu, sans barre finale (ex. https://jeu.worklab.fr)
-        // Clé partagée avec le jeu (variable d'environnement PERMIS_SECRET du site Node). Générez-la avec :
-        //   php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"
+        // Facultatif : clé partagée avec le jeu (variable PERMIS_SECRET du site Node), pour signer
+        // laissez-passer et scores. Vide ici ET côté jeu = pas de signature.
         'secret' => '',
     ],
 

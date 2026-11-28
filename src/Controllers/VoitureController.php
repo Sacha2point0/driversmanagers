@@ -32,7 +32,7 @@ final class VoitureController
 
     /**
      * Appelé par le serveur du jeu à la fin de chaque partie d'équipe.
-     * Corps JSON signé (en-tête X-Signature = HMAC-SHA256 hexadécimal du corps, clé jeu.secret).
+     * Corps JSON, signé si jeu.secret est renseigné (en-tête X-Signature = HMAC-SHA256 hexadécimal du corps).
      */
     public function score(): void
     {
@@ -41,11 +41,11 @@ final class VoitureController
         }
         $body = (string) file_get_contents('php://input');
         $sig = (string) ($_SERVER['HTTP_X_SIGNATURE'] ?? '');
-        if ($body === '' || !hash_equals(Voiture::sign($body), $sig)) {
+        if ($body === '' || (Voiture::signed() && !hash_equals(Voiture::sign($body), $sig))) {
             json_response(['erreur' => 'Signature invalide.'], 403);
         }
         $d = json_decode($body, true);
-        if (!is_array($d) || abs(time() - (int) ($d['ts'] ?? 0)) > 600) {
+        if (!is_array($d) || (Voiture::signed() && abs(time() - (int) ($d['ts'] ?? 0)) > 600)) {
             json_response(['erreur' => 'Requête périmée.'], 400);
         }
         $teamId = (int) ($d['t'] ?? 0);

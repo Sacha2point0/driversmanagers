@@ -4,7 +4,7 @@ $played = array_filter($rows, fn ($r) => (int) $r['essais'] > 0);
 ?>
 <h1>En voiture !</h1>
 <?php if (!$configured): ?>
-  <div class="flash error"><?= fr('Le jeu n’est pas relié : renseignez jeu.url et jeu.secret dans config/config.php (et la même clé dans la variable PERMIS_SECRET du site Node).') ?></div>
+  <div class="flash error"><?= fr('Le jeu n’est pas relié : renseignez jeu.url (adresse du jeu) dans config/config.php.') ?></div>
 <?php endif; ?>
 <p><?= count($played) ?> équipe(s) ont terminé au moins un essai.</p>
 <p class="small"><?= fr('Le jeu renvoie chaque essai terminé ; seul le meilleur est gardé, tant que la séquence est ouverte. Points : 1 par niveau franchi (niveau atteint − 1), ' . $max . ' au plus. Une correction de l’animateur remplace le calcul ; videz le champ pour revenir au calcul.') ?></p>
