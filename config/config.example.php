@@ -38,7 +38,7 @@ return [
 
     // Jeu « En voiture ! » (dépôt jeudrivers, site Node.js séparé)
     'jeu' => [
-        'url'    => '',   // vide = https://jeudrivers.worklab.fr ; à renseigner seulement pour une autre adresse (tests locaux)
+        'url'    => '',   // vide = https://jeudrivers.onrender.com ; à renseigner seulement pour une autre adresse (tests locaux)
         // Facultatif : clé partagée avec le jeu (variable PERMIS_SECRET du site Node), pour signer
         // laissez-passer et scores. Vide ici ET côté jeu = pas de signature.
         'secret' => '',

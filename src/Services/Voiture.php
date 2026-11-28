@@ -39,7 +39,7 @@ final class Voiture
     }
 
     /** Adresse du site du jeu, sans être obligé de la mettre dans config.php. */
-    public const URL_PAR_DEFAUT = 'https://jeudrivers.worklab.fr';
+    public const URL_PAR_DEFAUT = 'https://jeudrivers.onrender.com';
 
     public static function gameUrl(): string
     {
