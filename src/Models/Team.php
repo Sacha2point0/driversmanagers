@@ -31,6 +31,19 @@ final class Team
         return trim((string) preg_replace('/\s+/u', ' ', $s));
     }
 
+    /** Vérifie un nom officiel (création ou renommage). Renvoie un message d'erreur, ou null. */
+    public static function checkOfficialName(string $name, int $exceptId): ?string
+    {
+        $len = mb_strlen($name);
+        if ($len < self::MIN || $len > 100) {
+            return 'Le nom officiel doit compter entre ' . self::MIN . ' et 100 caractères.';
+        }
+        if (DB::value('SELECT id FROM teams WHERE id <> ? AND (name = ? OR nickname = ?) LIMIT 1', [$exceptId, $name, $name])) {
+            return 'Ce nom est déjà utilisé par une autre équipe.';
+        }
+        return null;
+    }
+
     /**
      * Enregistre le nom choisi (null ou '' pour revenir au nom officiel). Renvoie un message d'erreur, ou null si c'est fait.
      */

@@ -59,3 +59,10 @@ window.addEventListener('pageshow', function (ev) {
     }
   });
 });
+
+// Listes à enregistrement immédiat (ex. affecter un participant à une équipe).
+document.addEventListener('change', function (ev) {
+  var el = ev.target;
+  if (!el.matches || !el.matches('select[data-autosubmit]')) return;
+  if (el.form.requestSubmit) el.form.requestSubmit(); else el.form.submit();
+});

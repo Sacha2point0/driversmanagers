@@ -332,3 +332,15 @@ td.nowrap { white-space: nowrap; }
 /* Nom d'équipe (espace participant, admin) */
 .team-name { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
 .team-name input[type=text] { flex: 1; min-width: 180px; max-width: 340px; }
+
+/* Admin : équipes */
+.team-jump { display: flex; flex-wrap: wrap; gap: 6px; }
+.team-jump .pill { text-decoration: none; }
+.team-card { scroll-margin-top: 16px; }
+.team-card.sans-equipe { border-left: 6px solid var(--corail); }
+.team-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.move-form { display: flex; gap: 6px; align-items: center; margin: 0; }
+.move-form select { max-width: 280px; padding: 6px 8px; }
+.team-admin { margin-top: 12px; }
+.team-admin summary { cursor: pointer; font-weight: 700; }
+.team-admin form { margin-top: 10px; }

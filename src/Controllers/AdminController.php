@@ -115,7 +115,97 @@ final class AdminController
         }
         $error = Team::rename($teamId, (string) ($_POST['nickname'] ?? ''), null);
         flash($error ? 'error' : 'success', $error ?? 'Nom d’équipe mis à jour.');
-        redirect('/admin/participants#equipes');
+        redirect('/admin/equipes#equipe-' . $teamId);
+    }
+
+    /* ---------- Équipes ---------- */
+
+    /** Les équipes et leurs membres : déplacer un membre, renommer, créer, supprimer. */
+    public function teams(): void
+    {
+        Auth::requireAdmin();
+        $teams = DB::all(
+            'SELECT t.id, t.name, t.nickname,
+                    (SELECT COUNT(*) FROM code_submissions x WHERE x.team_id = t.id)
+                  + (SELECT COUNT(*) FROM manual_entries x WHERE x.team_id = t.id)
+                  + (SELECT COUNT(*) FROM case_submissions x WHERE x.team_id = t.id)
+                  + (SELECT COUNT(*) FROM voiture_scores x WHERE x.team_id = t.id) AS results
+             FROM teams t ORDER BY t.name'
+        );
+        $points = [];
+        foreach (Scoring::leaderboard() as $r) {
+            $points[(int) $r['id']] = (int) $r['total'];
+        }
+        $members = [];
+        foreach (DB::all('SELECT id, first_name, last_name, email, team_id FROM participants ORDER BY last_name, first_name') as $p) {
+            $members[(int) ($p['team_id'] ?? 0)][] = $p;
+        }
+        $this->render('admin/equipes', 'Équipes', [
+            'teams'   => $teams,
+            'points'  => $points,
+            'members' => $members,
+        ]);
+    }
+
+    public function createTeam(): void
+    {
+        Auth::requireAdmin();
+        csrf_check();
+        $name = Team::normalize((string) ($_POST['name'] ?? ''));
+        $error = Team::checkOfficialName($name, 0);
+        if (!$error) {
+            DB::run('INSERT INTO teams (name) VALUES (?)', [$name]);
+        }
+        flash($error ? 'error' : 'success', $error ?? 'Équipe « ' . $name . ' » créée. Vous pouvez maintenant y affecter des participants.');
+        redirect('/admin/equipes' . ($error ? '' : '#equipe-' . DB::lastId()));
+    }
+
+    /** Renommer le nom officiel (celui de l'import CSV). */
+    public function renameOfficial(string $id): void
+    {
+        Auth::requireAdmin();
+        csrf_check();
+        $teamId = (int) $id;
+        $name = Team::normalize((string) ($_POST['name'] ?? ''));
+        $error = DB::value('SELECT id FROM teams WHERE id = ?', [$teamId]) ? Team::checkOfficialName($name, $teamId) : 'Équipe introuvable.';
+        if (!$error) {
+            DB::run('UPDATE teams SET name = ? WHERE id = ?', [$name, $teamId]);
+        }
+        flash($error ? 'error' : 'success', $error ?? 'Nom officiel mis à jour.');
+        redirect('/admin/equipes#equipe-' . $teamId);
+    }
+
+    /** Supprimer une équipe : ses membres deviennent « sans équipe », ses résultats sont effacés (cascade). */
+    public function deleteTeam(string $id): void
+    {
+        Auth::requireAdmin();
+        csrf_check();
+        $teamId = (int) $id;
+        $team = DB::one('SELECT name FROM teams WHERE id = ?', [$teamId]);
+        if ($team) {
+            $n = DB::run('UPDATE participants SET team_id = NULL WHERE team_id = ?', [$teamId]);
+            DB::run('DELETE FROM teams WHERE id = ?', [$teamId]);
+            flash('success', 'Équipe « ' . $team['name'] . ' » supprimée' . ($n ? ' ; ' . $n . ' membre(s) désormais sans équipe.' : '.'));
+        }
+        redirect('/admin/equipes' . (isset($n) && $n ? '#sans-equipe' : ''));
+    }
+
+    /** Affecter un participant à une autre équipe (ou à aucune). */
+    public function moveParticipant(string $id): void
+    {
+        Auth::requireAdmin();
+        csrf_check();
+        $p = DB::one('SELECT id, first_name, last_name, team_id FROM participants WHERE id = ?', [(int) $id]);
+        $to = (int) ($_POST['team_id'] ?? 0);
+        $team = $to ? DB::one('SELECT id, ' . Team::adminLabelSql() . ' AS label FROM teams t WHERE id = ?', [$to]) : null;
+        if (!$p || ($to && !$team)) {
+            flash('error', 'Participant ou équipe introuvable.');
+            redirect('/admin/equipes');
+        }
+        DB::run('UPDATE participants SET team_id = ? WHERE id = ?', [$team ? $to : null, $p['id']]);
+        flash('success', $p['first_name'] . ' ' . $p['last_name'] . ($team ? ' rejoint « ' . $team['label'] . ' ».' : ' est désormais sans équipe.'));
+        $from = (int) ($p['team_id'] ?? 0);
+        redirect('/admin/equipes' . ($from ? '#equipe-' . $from : '#sans-equipe'));
     }
 
     public function addParticipant(): void
