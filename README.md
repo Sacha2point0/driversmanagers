@@ -50,7 +50,7 @@ app-permis-de-manager/
      `php -r "echo password_hash('votre-mot-de-passe', PASSWORD_DEFAULT), PHP_EOL;"`
    - `ai.api_key` : clé de l'API Claude (console.anthropic.com) ; vérifier le nom du modèle (`ai.model`) dans la documentation Anthropic ;
    - `app.base_url` : laisser `''` si l'application est à la racine du sous-domaine ;
-   - `jeu.url` : adresse du jeu En voiture ! (sans barre finale). `jeu.secret` peut rester vide ; s'il est renseigné, mettre la même valeur dans la variable `PERMIS_SECRET` du site Node.js du jeu (laissez-passer et scores signés) ;
+   - `jeu.url` : facultatif, le jeu En voiture ! est par défaut à `https://jeudrivers.worklab.fr`. `jeu.secret` peut rester vide ; s'il est renseigné, mettre la même valeur dans la variable `PERMIS_SECRET` du site Node.js du jeu (laissez-passer et scores signés) ;
    - `points.voiture_max` : 10 (points maximum d'En voiture !).
    `config/config.php` n'est jamais écrasé par la synchronisation Git, puisqu'il n'est pas versionné.
 4. **Droits** : le dossier `storage/logs/` doit être accessible en écriture par PHP.

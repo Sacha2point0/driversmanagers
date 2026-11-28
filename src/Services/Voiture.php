@@ -38,9 +38,12 @@ final class Voiture
         return self::secret() !== '';
     }
 
+    /** Adresse du site du jeu, sans être obligé de la mettre dans config.php. */
+    public const URL_PAR_DEFAUT = 'https://jeudrivers.worklab.fr';
+
     public static function gameUrl(): string
     {
-        return rtrim((string) Config::get('jeu.url', ''), '/');
+        return rtrim((string) (Config::get('jeu.url') ?: self::URL_PAR_DEFAUT), '/');
     }
 
     private static function secret(): string

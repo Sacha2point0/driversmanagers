@@ -36,7 +36,7 @@ Déroulé de l'après-midi (révisé le 13/11/2026 : le rond-point est abandonn�
 - Dépôt GitHub : `Sacha2point0/driversmanagers`. Site Hostinger : `satom.worklab.fr`.
 - Travailler dans un dossier local (pas dans Google Drive) pour le dépôt Git.
 - Déploiement Git hPanel dans `public_html` (vide au 1er déploiement) ; le `.htaccess` racine redirige vers `public/` et bloque `config/`, `src/`, `content/`, etc.
-- `config/config.php` est créé à la main sur le serveur, jamais versionné (voir `config/config.example.php`). Pour En voiture ! : `jeu.url` (adresse du jeu) ; `jeu.secret` vide (ou même valeur que `PERMIS_SECRET` du site Node).
+- `config/config.php` est créé à la main sur le serveur, jamais versionné (voir `config/config.example.php`). Pour En voiture ! : rien d'obligatoire, le jeu est à `https://jeudrivers.worklab.fr` (valeur par défaut dans `Voiture::URL_PAR_DEFAUT`, `jeu.url` seulement pour une autre adresse) ; `jeu.secret` vide (ou même valeur que `PERMIS_SECRET` du site Node).
 - Base : importer `database/schema.sql` ; `database/migrations/` seulement pour une base créée avec une version antérieure.
 
 ## Développement et tests
