@@ -30,6 +30,12 @@ final class VoitureController
         exit;
     }
 
+    /** Le jeu demande si la séquence est ouverte : fermée, on ne peut plus démarrer ni relancer. */
+    public function state(): void
+    {
+        json_response(['ouvert' => Settings::isOpen('voiture_open')]);
+    }
+
     /**
      * Appelé par le serveur du jeu à la fin de chaque partie d'équipe.
      * Corps JSON, signé si jeu.secret est renseigné (en-tête X-Signature = HMAC-SHA256 hexadécimal du corps).

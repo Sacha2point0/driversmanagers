@@ -25,6 +25,7 @@ $r->get('/resultat', [C\QuestionnaireController::class, 'result']);
 // En voiture ! (jeu d'équipage sur téléphone, serveur Node séparé)
 $r->get('/voiture', [C\VoitureController::class, 'go']);
 $r->post('/api/voiture/score', [C\VoitureController::class, 'score']);
+$r->get('/api/voiture/etat', [C\VoitureController::class, 'state']);
 
 // L'examen du code (jeu de cartes, saisie par équipe)
 $r->get('/code', [C\CodeController::class, 'form']);
