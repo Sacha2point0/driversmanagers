@@ -7,7 +7,8 @@ $items = [
     'admin/code'         => ['/admin/code', 'Examen du code'],
     'admin/manuel'       => ['/admin/manuel', 'Manuel'],
     'admin/cas'          => ['/admin/cas', 'Conduite (IA)'],
-    'admin/donnees'      => ['/admin/donnees', 'Données'],
+    'admin/portrait'     => ['/admin/portrait', 'Portrait'],
+    'admin/donnees'      =>['/admin/donnees', 'Données'],
 ];
 ?>
 <nav class="admin-nav">

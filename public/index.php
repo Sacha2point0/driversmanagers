@@ -75,7 +75,9 @@ $r->post('/admin/cas/{team}/{no}/relancer', [C\AdminController::class, 'casRetry
 $r->post('/admin/cas/{team}/{no}/projeter', [C\AdminController::class, 'casProject']);
 $r->get('/admin/projection/cas', [C\AdminController::class, 'projectionCas']);
 $r->get('/admin/projection/manuel', [C\AdminController::class, 'projectionManuel']);
-$r->get('/admin/export/{type}', [C\AdminController::class, 'export']);
+$r->get('/admin/portrait', [C\AdminController::class, 'portrait']);
+$r->get('/admin/projection/portrait', [C\AdminController::class, 'projectionPortrait']);
+$r->get('/admin/export/{type}',[C\AdminController::class, 'export']);
 $r->get('/admin/donnees', [C\AdminController::class, 'dataPage']);
 $r->post('/admin/purge', [C\AdminController::class, 'purge']);
 

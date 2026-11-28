@@ -12,6 +12,7 @@ use App\Models\Team;
 use App\Services\AiEvaluator;
 use App\Services\Importer;
 use App\Services\Manuel;
+use App\Services\Portrait;
 use App\Services\Questionnaire;
 use App\Services\Scoring;
 use App\Services\Voiture;
@@ -507,6 +508,21 @@ final class AdminController
             'quotes'    => array_column($quotes, 'txt'),
             'count'     => (int) DB::value("SELECT COUNT(*) FROM manual_entries WHERE driver = ? AND TRIM($q) <> ''", [$d]),
         ], 'pleniere/layout');
+    }
+
+    /* ---------- Portrait de l'organisation (anonyme, pour la direction du client) ---------- */
+
+    public function portrait(): void
+    {
+        Auth::requireAdmin();
+        $this->render('admin/portrait', 'Portrait de l’organisation', ['portrait' => Portrait::build(), 'drivers' => content('drivers')]);
+    }
+
+    /** La route des drivers en plein écran, panneaux révélés un à un (clôture). */
+    public function projectionPortrait(): void
+    {
+        Auth::requireAdmin();
+        View::render('pleniere/portrait', ['title' => 'Notre conduite collective', 'portrait' => Portrait::build(), 'drivers' => content('drivers')], 'pleniere/layout');
     }
 
     /* ---------- Exports et données ---------- */

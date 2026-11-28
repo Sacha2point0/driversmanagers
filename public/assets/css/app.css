@@ -344,3 +344,56 @@ td.nowrap { white-space: nowrap; }
 .team-admin { margin-top: 12px; }
 .team-admin summary { cursor: pointer; font-weight: 700; }
 .team-admin form { margin-top: 10px; }
+
+/* Portrait de l'organisation (anonyme, pour la direction du client) */
+svg.route { display: block; width: 100%; height: auto; border-radius: 20px; }
+.portrait-couverture { max-width: 760px; margin: 0 auto 8px; }
+.portrait-page { background: #fff; border-radius: var(--radius); padding: 24px; margin: 18px 0; }
+.carte-drivers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 18px; text-align: center; }
+.cd-nom { font-weight: 900; font-size: 15px; margin-top: 6px; line-height: 1.2; min-height: 2.4em; }
+.cd-pct { font-weight: 900; font-size: 40px; line-height: 1.05; }
+.cd-pct small { font-size: 19px; }
+.cd-barre { height: 200px; width: 70px; margin: 10px auto 6px; display: flex; flex-direction: column; gap: 2px; }
+.cd-seg { display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; min-height: 0; }
+.cd-seg:first-child { border-radius: 10px 10px 0 0; }
+.cd-seg:last-child { border-radius: 0 0 10px 10px; }
+.cd-seg.fort, .cd-legende i.fort { background: var(--bleu); color: #fff; }
+.cd-seg.marque, .cd-legende i.marque { background: #8E9ADB; color: #fff; }
+.cd-seg.faible, .cd-legende i.faible { background: #E3E6F6; color: var(--bleu); }
+.cd-legende { display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: center; margin-top: 10px; }
+.cd-legende i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.portrait-duo { margin-top: 22px; padding-top: 16px; border-top: 2px solid var(--doux); }
+.pt-ligne { display: grid; grid-template-columns: 62px minmax(0, 1.3fr) minmax(0, 1fr) 46px; gap: 10px; align-items: center; font-size: 14px; margin: 9px 0; }
+.pt-ligne.sans-signe { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 46px; }
+.pt-ligne b { text-align: right; }
+.pt-signes { display: flex; gap: 4px; }
+.pt-lib { font-weight: 700; }
+.pt-trk { height: 12px; background: var(--doux); border-radius: 99px; overflow: hidden; }
+.pt-trk i { display: block; height: 100%; background: var(--bleu); border-radius: 99px; }
+.pt-trk.vert i { background: var(--vert); }
+.pt-phrase { display: grid; grid-template-columns: 26px 1fr 34px; gap: 10px; align-items: start; font-size: 14px; font-weight: 600; margin: 10px 0; line-height: 1.4; }
+.pt-phrase b { text-align: right; font-weight: 900; }
+.pt-table td { vertical-align: middle; }
+.pt-table svg { vertical-align: middle; margin-right: 4px; }
+.pt-methode { margin-top: 24px; background: var(--doux); border-radius: 12px; padding: 12px 14px; line-height: 1.5; }
+@media (max-width: 640px) {
+  .carte-drivers { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 20px; }
+  .cd-pct { font-size: 30px; }
+  .cd-barre { height: 150px; width: 56px; }
+  .pt-ligne { grid-template-columns: 62px 1fr 46px; }
+  .pt-ligne .pt-trk { grid-column: 1 / -1; grid-row: 2; }
+  .pt-ligne.sans-signe { grid-template-columns: 1fr 46px; }
+}
+@media print {
+  .portrait-couverture { break-after: page; max-width: none; }
+  .portrait-page { padding: 0; margin: 0; break-before: page; }
+  .portrait-couverture + .portrait-page { break-before: auto; }
+  .pt-ligne, .pt-phrase, .cd-col { break-inside: avoid; }
+}
+
+/* Projection de la route : plein écran, panneaux révélés du plus lointain au plus proche */
+.pl-route { height: 100vh; display: flex; align-items: center; justify-content: center; }
+.pl-route svg.route { width: auto; height: 100vh; max-width: 100vw; border-radius: 0; }
+svg.route.anime .panneau { opacity: 0; animation: panneau-apparait .8s ease-out forwards; animation-delay: calc(1s + var(--ordre) * 1.6s); }
+@keyframes panneau-apparait { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { svg.route.anime .panneau { animation: none; opacity: 1; } }
