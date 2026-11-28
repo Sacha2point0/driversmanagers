@@ -38,16 +38,17 @@ final class Scoring
     {
         $rows = DB::all(
             'SELECT t.id, ' . Team::labelSql() . ' AS name, t.name AS official,
+                COALESCE((SELECT ' . Voiture::pointsSql() . ' FROM voiture_scores v WHERE v.team_id = t.id), 0) AS voiture,
                 COALESCE((SELECT score FROM code_submissions c WHERE c.team_id = t.id), 0) AS code,
                 ' . Manuel::scoreSql() . ' AS manuel,
                 COALESCE((SELECT SUM(' . self::caseScoreSql() . ') FROM case_submissions s WHERE s.team_id = t.id), 0) AS conduite
              FROM teams t'
         );
         foreach ($rows as &$r) {
-            foreach (['code', 'manuel', 'conduite'] as $k) {
+            foreach (['voiture', 'code', 'manuel', 'conduite'] as $k) {
                 $r[$k] = (int) $r[$k];
             }
-            $r['total'] = $r['code'] + $r['manuel'] + $r['conduite'];
+            $r['total'] = $r['voiture'] + $r['code'] + $r['manuel'] + $r['conduite'];
         }
         unset($r);
         usort($rows, fn ($a, $b) => [$b['total'], $a['name']] <=> [$a['total'], $b['name']]);

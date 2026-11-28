@@ -61,9 +61,21 @@ $nbCas = count(content('cas')['cas']);
     <div class="tile locked" style="--tile-color:var(--corail)"><span class="num">1</span><h3>Mon bilan de conduite</h3><span class="status">Fermé</span></div>
   <?php endif; ?>
 
-  <?php // 2. L'examen du code ?>
-  <a class="tile <?= $open['code_open'] ? '' : 'locked' ?>" href="<?= url('/code') ?>" style="--tile-color:var(--vert)">
+  <?php // 2. En voiture ! (jeu sur téléphone, serveur séparé) ?>
+  <a class="tile <?= $open['voiture_open'] ? '' : 'locked' ?>" href="<?= url('/voiture') ?>" style="--tile-color:var(--vert)">
     <span class="num">2</span>
+    <h3>En voiture !</h3>
+    <span class="small"><?= fr('En équipe, sur vos téléphones : l’équipage d’une même voiture.') ?></span>
+    <span class="status"><?php
+      if (!$open['voiture_open']) echo 'Le jour J';
+      elseif ($voiture && (int) $voiture['essais'] > 0) echo 'Meilleur essai : niveau ' . (int) $voiture['best_level'] . ' · ' . \App\Services\Voiture::points($voiture) . ' / ' . \App\Services\Voiture::maxPoints() . ' pts · rejouer →';
+      else echo 'Monter dans la voiture →';
+    ?></span>
+  </a>
+
+  <?php // 3. L'examen du code ?>
+  <a class="tile <?= $open['code_open'] ? '' : 'locked' ?>" href="<?= url('/code') ?>" style="--tile-color:var(--corail)">
+    <span class="num">3</span>
     <h3>L’examen du code</h3>
     <span class="small">En équipe : reconnaître les panneaux du jeu de cartes.</span>
     <span class="status"><?php
@@ -73,9 +85,9 @@ $nbCas = count(content('cas')['cas']);
     ?></span>
   </a>
 
-  <?php // 3. Le manuel du conducteur ?>
-  <a class="tile <?= $open['manuel_open'] ? '' : 'locked' ?>" href="<?= url('/manuel') ?>" style="--tile-color:var(--corail)">
-    <span class="num">3</span>
+  <?php // 4. Le manuel du conducteur ?>
+  <a class="tile <?= $open['manuel_open'] ? '' : 'locked' ?>" href="<?= url('/manuel') ?>" style="--tile-color:var(--vert)">
+    <span class="num">4</span>
     <h3>Le manuel du conducteur</h3>
     <span class="small">En équipe : le mode d’emploi de chaque driver.</span>
     <span class="status"><?php
@@ -84,9 +96,9 @@ $nbCas = count(content('cas')['cas']);
     ?></span>
   </a>
 
-  <?php // 4. L'épreuve de conduite ?>
-  <a class="tile <?= $epreuveOpen ? '' : 'locked' ?>" href="<?= url('/epreuve') ?>" style="--tile-color:var(--vert)">
-    <span class="num">4</span>
+  <?php // 5. L'épreuve de conduite ?>
+  <a class="tile <?= $epreuveOpen ? '' : 'locked' ?>" href="<?= url('/epreuve') ?>" style="--tile-color:var(--corail)">
+    <span class="num">5</span>
     <h3>L’épreuve de conduite</h3>
     <span class="small">En équipe : que dire au collaborateur dans 6 situations ?</span>
     <span class="status"><?= $epreuveOpen ? $casDone . ' / ' . $nbCas . ' situations envoyées →' : 'Le jour J' ?></span>

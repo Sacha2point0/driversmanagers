@@ -2,6 +2,7 @@
 $items = [
     'admin/dashboard'    => ['/admin', 'Tableau de bord'],
     'admin/participants' => ['/admin/participants', 'Participants'],
+    'admin/voiture'      => ['/admin/voiture', 'En voiture !'],
     'admin/code'         => ['/admin/code', 'Examen du code'],
     'admin/manuel'       => ['/admin/manuel', 'Manuel'],
     'admin/cas'          => ['/admin/cas', 'Conduite (IA)'],

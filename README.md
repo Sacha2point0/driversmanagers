@@ -49,7 +49,9 @@ app-permis-de-manager/
    - `admin.password_hash` : générer le hash du mot de passe animateur, par exemple sur votre Mac :
      `php -r "echo password_hash('votre-mot-de-passe', PASSWORD_DEFAULT), PHP_EOL;"`
    - `ai.api_key` : clé de l'API Claude (console.anthropic.com) ; vérifier le nom du modèle (`ai.model`) dans la documentation Anthropic ;
-   - `app.base_url` : laisser `''` si l'application est à la racine du sous-domaine.
+   - `app.base_url` : laisser `''` si l'application est à la racine du sous-domaine ;
+   - `jeu.url` et `jeu.secret` : adresse du jeu En voiture ! et clé partagée (générée avec `php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"`), à recopier dans la variable d'environnement `PERMIS_SECRET` du site Node.js du jeu ;
+   - `points.voiture_max` : 10 (points maximum d'En voiture !).
    `config/config.php` n'est jamais écrasé par la synchronisation Git, puisqu'il n'est pas versionné.
 4. **Droits** : le dossier `storage/logs/` doit être accessible en écriture par PHP.
 5. **HTTPS** : activer le certificat SSL du sous-domaine (le cookie de session passe alors en mode sécurisé).

@@ -45,9 +45,22 @@ CREATE TABLE IF NOT EXISTS settings (
 
 INSERT IGNORE INTO settings (name, value) VALUES
   ('questionnaire_open', '1'),
+  ('voiture_open', '0'),
   ('code_open', '0'),
   ('manuel_open', '0'),
   ('cas_open', '0');
+
+-- Séquence 2 : En voiture ! (jeu sur téléphone, serveur Node séparé ; meilleur essai de l'équipe)
+CREATE TABLE IF NOT EXISTS voiture_scores (
+  team_id         INT UNSIGNED PRIMARY KEY,
+  best_score      INT UNSIGNED NOT NULL DEFAULT 0,
+  best_level      TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  best_distance   INT UNSIGNED NOT NULL DEFAULT 0,
+  essais          INT UNSIGNED NOT NULL DEFAULT 0,
+  points_override TINYINT UNSIGNED NULL,
+  updated_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_voiture_team FOREIGN KEY (team_id) REFERENCES teams(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Séquence 3 : l'examen du code (une saisie par équipe, verrouillée)
 CREATE TABLE IF NOT EXISTS code_submissions (

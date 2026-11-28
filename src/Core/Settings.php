@@ -8,6 +8,7 @@ final class Settings
 {
     public const SEQUENCES = [
         'questionnaire_open' => 'Le bilan de conduite (questionnaire)',
+        'voiture_open'       => 'En voiture ! (jeu sur téléphone)',
         'code_open'          => 'L’examen du code (jeu de cartes)',
         'manuel_open'        => 'Le manuel du conducteur (équipe)',
         'cas_open'           => 'L’épreuve de conduite (6 situations)',

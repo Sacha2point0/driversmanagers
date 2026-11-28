@@ -36,9 +36,18 @@ return [
         'effort'      => 'low',                 // effort de raisonnement : low, medium, high
     ],
 
+    // Jeu « En voiture ! » (dépôt jeudrivers, site Node.js séparé)
+    'jeu' => [
+        'url'    => '',   // adresse du jeu, sans barre finale (ex. https://jeu.worklab.fr)
+        // Clé partagée avec le jeu (variable d'environnement PERMIS_SECRET du site Node). Générez-la avec :
+        //   php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"
+        'secret' => '',
+    ],
+
     // Points de permis
     'points' => [
-        'manuel' => 1,   // par profil de driver renseigné dans le manuel du conducteur (à l'équipe)
+        'manuel'      => 1,    // par profil de driver renseigné dans le manuel du conducteur (à l'équipe)
+        'voiture_max' => 10,   // En voiture ! : 1 point par niveau franchi au meilleur essai, plafonné
     ],
 
     // Rafraîchissement de l'écran plénière (secondes)

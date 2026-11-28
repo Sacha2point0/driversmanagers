@@ -14,6 +14,7 @@ use App\Services\Importer;
 use App\Services\Manuel;
 use App\Services\Questionnaire;
 use App\Services\Scoring;
+use App\Services\Voiture;
 
 final class AdminController
 {
@@ -60,6 +61,7 @@ final class AdminController
             'noTeam'       => (int) DB::value('SELECT COUNT(*) FROM participants WHERE team_id IS NULL'),
             'distribution' => Questionnaire::distribution(),
             'profils'      => Manuel::totalComplete(),
+            'voitureCount' => (int) DB::value('SELECT COUNT(*) FROM voiture_scores'),
             'codeCount'    => (int) DB::value('SELECT COUNT(*) FROM code_submissions'),
             'casCount'     => (int) DB::value('SELECT COUNT(*) FROM case_submissions'),
             'casErrors'    => (int) DB::value("SELECT COUNT(*) FROM case_submissions WHERE ai_status <> 'done' AND score_override IS NULL"),
@@ -315,6 +317,41 @@ final class AdminController
         $this->render('admin/cas', 'L’épreuve de conduite', ['subs' => $subs, 'cfg' => content('cas')['cas'], 'filter' => $no, 'drivers' => content('drivers'), 'stats' => $this->conduiteStats()]);
     }
 
+    /* ---------- En voiture ! ---------- */
+
+    public function voiture(): void
+    {
+        Auth::requireAdmin();
+        $this->render('admin/voiture', 'En voiture !', [
+            'rows' => DB::all(
+                'SELECT t.id, ' . Team::adminLabelSql() . ' AS equipe, v.best_score, v.best_level, v.best_distance, v.essais, v.points_override, v.updated_at,
+                        ' . Voiture::pointsSql() . ' AS points
+                 FROM teams t LEFT JOIN voiture_scores v ON v.team_id = t.id
+                 ORDER BY (v.team_id IS NULL), points DESC, v.best_score DESC, t.name'
+            ),
+            'configured' => Voiture::configured(),
+            'max'        => Voiture::maxPoints(),
+        ]);
+    }
+
+    /** Points de l'animateur pour En voiture ! (vide = retour au calcul automatique). */
+    public function voitureOverride(string $team): void
+    {
+        Auth::requireAdmin();
+        csrf_check();
+        $teamId = (int) $team;
+        $v = trim((string) ($_POST['points'] ?? ''));
+        $pts = $v === '' ? null : max(0, min(Voiture::maxPoints(), (int) $v));
+        if (DB::value('SELECT id FROM teams WHERE id = ?', [$teamId])) {
+            DB::run(
+                'INSERT INTO voiture_scores (team_id, points_override) VALUES (?, ?) ON DUPLICATE KEY UPDATE points_override = VALUES(points_override)',
+                [$teamId, $pts]
+            );
+        }
+        flash('success', $pts === null ? 'Correction retirée : les points sont calculés depuis le jeu.' : 'Points corrigés.');
+        redirect('/admin/voiture');
+    }
+
     public function casOverride(string $team, string $no): void
     {
         Auth::requireAdmin();
@@ -407,10 +444,10 @@ final class AdminController
                 ));
                 break;
             case 'classement.csv':
-                $head = ['rang', 'equipe', 'equipe_officielle', 'examen_du_code', 'manuel_du_conducteur', 'epreuve_de_conduite', 'total'];
+                $head = ['rang', 'equipe', 'equipe_officielle', 'en_voiture', 'examen_du_code', 'manuel_du_conducteur', 'epreuve_de_conduite', 'total'];
                 $rows = [];
                 foreach (Scoring::leaderboard() as $i => $r) {
-                    $rows[] = [$i + 1, $r['name'], $r['official'], $r['code'], $r['manuel'], $r['conduite'], $r['total']];
+                    $rows[] = [$i + 1, $r['name'], $r['official'], $r['voiture'], $r['code'], $r['manuel'], $r['conduite'], $r['total']];
                 }
                 break;
             case 'cas.csv':
@@ -465,6 +502,7 @@ final class AdminController
         }
         $scope = (string) ($_POST['scope'] ?? 'epreuves');
         $pdo = DB::pdo();
+        $pdo->exec('DELETE FROM voiture_scores');
         $pdo->exec('DELETE FROM case_submissions');
         $pdo->exec('DELETE FROM code_submissions');
         $pdo->exec('DELETE FROM manual_entries');

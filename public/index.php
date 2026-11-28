@@ -22,6 +22,10 @@ $r->get('/questionnaire', [C\QuestionnaireController::class, 'form']);
 $r->post('/questionnaire', [C\QuestionnaireController::class, 'submit']);
 $r->get('/resultat', [C\QuestionnaireController::class, 'result']);
 
+// En voiture ! (jeu d'équipage sur téléphone, serveur Node séparé)
+$r->get('/voiture', [C\VoitureController::class, 'go']);
+$r->post('/api/voiture/score', [C\VoitureController::class, 'score']);
+
 // L'examen du code (jeu de cartes, saisie par équipe)
 $r->get('/code', [C\CodeController::class, 'form']);
 $r->post('/code', [C\CodeController::class, 'submit']);
@@ -55,6 +59,8 @@ $r->post('/admin/participants/{id}', [C\AdminController::class, 'updateParticipa
 $r->get('/admin/participants/{id}/bilan', [C\AdminController::class, 'bilanParticipant']);
 $r->post('/admin/participants/{id}/supprimer', [C\AdminController::class, 'deleteParticipant']);
 $r->post('/admin/participants/{id}/reset', [C\AdminController::class, 'resetQuestionnaire']);
+$r->get('/admin/voiture', [C\AdminController::class, 'voiture']);
+$r->post('/admin/voiture/{team}/note', [C\AdminController::class, 'voitureOverride']);
 $r->get('/admin/code', [C\AdminController::class, 'code']);
 $r->get('/admin/manuel', [C\AdminController::class, 'manuel']);
 $r->get('/admin/cas', [C\AdminController::class, 'cas']);

@@ -25,13 +25,14 @@ final class EspaceController
         ) : null;
         $casDone = $teamId ? (int) DB::value('SELECT COUNT(*) FROM case_submissions WHERE team_id = ?', [$teamId]) : 0;
 
-        $anyEpreuveOpen = Settings::isOpen('code_open') || Settings::isOpen('manuel_open') || Settings::isOpen('cas_open');
+        $anyEpreuveOpen = Settings::isOpen('voiture_open') || Settings::isOpen('code_open') || Settings::isOpen('manuel_open') || Settings::isOpen('cas_open');
 
         View::render('espace/index', [
             'title'      => 'Mon espace',
             'me'         => $me,
             'teamInfo'   => $teamId ? DB::one('SELECT t.nickname, t.nickname_at, p.first_name AS by_first FROM teams t LEFT JOIN participants p ON p.id = t.nickname_by WHERE t.id = ?', [$teamId]) : null,
             'teammates'  => $teamId ? Participant::teammates($teamId) : [],
+            'voiture'    => $teamId ? \App\Services\Voiture::forTeam($teamId) : null,
             'code'       => $code,
             'manuel'     => $teamId ? Manuel::completeCount($teamId) : 0,
             'manuelOk'   => $teamId ? (bool) Manuel::validation($teamId) : false,
