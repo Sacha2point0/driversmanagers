@@ -16,6 +16,9 @@ final class PleniereController
         View::render('pleniere/index', [
             'title'   => 'Classement',
             'refresh' => (int) Config::get('pleniere_refresh', 10),
+            // Premier affichage calculé côté serveur : le classement s'affiche même si le JavaScript échoue
+            'teams'   => array_map(fn ($r) => ['name' => $r['name'], 'total' => $r['total']], Scoring::leaderboard()),
+            'profils' => Manuel::totalComplete(),
         ], 'pleniere/layout');
     }
 

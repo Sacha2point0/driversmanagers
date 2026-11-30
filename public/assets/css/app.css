@@ -242,6 +242,15 @@ body.pleniere { background: var(--bleu); color: #fff; }
 .board .row.podium-1 { background: var(--corail); }
 .board .row.podium-1 .rk { color: #fff; }
 .board .row.podium-2, .board .row.podium-3 { background: rgba(59, 212, 174, .28); }
+/* Navigateurs sans CSS grid (ex. Safari < 10.1 sur un ancien Mac de salle) : même rendu en flexbox */
+@supports not (display: grid) {
+  .board { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; -webkit-justify-content: space-between; justify-content: space-between; gap: 0; }
+  .board > * { width: 48.5%; margin-bottom: 10px; box-sizing: border-box; }
+  .board .row { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+  .board .row .rk { width: 52px; -webkit-flex: none; flex: none; }
+  .board .row span:nth-child(2) { -webkit-flex: 1; flex: 1; }
+  .board .row .pts { width: 90px; -webkit-flex: none; flex: none; }
+}
 .proj-answer { background: #fff; color: var(--bleu); border-radius: 22px; padding: 28px 34px; margin: 20px 0; font-size: 24px; line-height: 1.45; }
 .proj-answer .meta { font-size: 16px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; opacity: .7; margin-bottom: 8px; }
 .proj-quotes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
