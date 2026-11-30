@@ -8,7 +8,7 @@
  *  - 1 point bonus si l'équipe identifie le bon driver (calculé par l'appli, pas par l'IA).
  *
  * 'contexte' et 'situation' : texte des fiches papier (php tools/fiches_conduite.php) ; 'resume' : rappel court dans l'appli.
- * 'reference' et 'a_retenir' : corrigé montré à l'équipe après l'évaluation.
+ * 'reference' et 'a_retenir' : corrigé montré à l'équipe quand elle garde sa note ou a utilisé tous ses essais.
  * Le référentiel envoyé à l'IA est dans content/prompts/cas_N.txt, le prompt système dans content/prompts/systeme.txt.
  */
 return [
@@ -16,6 +16,7 @@ return [
     'longueur_max'  => 1200,
     'max_redaction' => 5,     // note de l'IA (ou de l'animateur)
     'bonus_driver'  => 1,     // driver identifié
+    'essais'        => 3,     // essais par situation : la meilleure note est retenue
     'cas' => [
     1 => [
         'titre'    => 'Le tracé modifié',

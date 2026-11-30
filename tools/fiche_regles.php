@@ -87,7 +87,8 @@ $epreuves = [
             'Identifiez le driver en jeu : cochez-en un seul.',
             'Rédigez ce que vous dites à la personne, en 5 à 8 lignes, avec vos propres mots, comme si vous lui parliez.',
             'Le représentant saisit le driver et la réponse dans l’application, puis l’envoie.',
-            'Vous recevez votre note, un retour en deux phrases, une réponse possible et le point à retenir.',
+            'Vous recevez votre note, le détail par critère et un retour en deux phrases.',
+            'Vous pouvez améliorer votre réponse et réessayer, ' . (int) ($cas['essais'] ?? 3) . ' essais en tout. Quand vous gardez votre note, ou après le dernier essai, vous découvrez une réponse possible et le point à retenir.',
         ],
         'bareme' => [
             ['+ 1 point', 'si le driver est le bon'],
@@ -103,7 +104,7 @@ $epreuves = [
             ['Sans piège', 'ni jugement, ni menace, ni culpabilisation ; vous ne banalisez pas le problème et ne laissez pas la personne seule.'],
         ],
         'astuces' => [
-            'Une réponse par situation : une fois envoyée, elle ne se modifie plus.',
+            (int) ($cas['essais'] ?? 3) . ' essais par situation : seule la meilleure note compte, vous ne perdez rien à réessayer.',
             'Parlez à la personne, pas d’elle. L’orthographe et le style ne sont pas notés.',
         ],
     ],

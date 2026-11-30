@@ -10,17 +10,22 @@ use App\Core\Database as DB;
  * Évaluation des situations rédigées (épreuve de conduite) par l'API Claude (Anthropic Messages API).
  * Grille sur 5 : accueil, valorisation, permission, cadre, sans piège (0 ou 1 chacun).
  * Le point bonus du driver identifié est calculé à la saisie, pas par l'IA.
- * La réponse est toujours enregistrée avant l'appel : si l'API échoue,
- * le cas reste en statut « error » et l'animateur peut relancer ou noter à la main.
+ * Chaque essai est enregistré avant l'appel (case_attempts) : si l'API échoue,
+ * l'essai reste en statut « error » ; l'équipe peut le renvoyer, l'animateur relancer l'IA ou noter à la main.
  */
 final class AiEvaluator
 {
     private const ENDPOINT = 'https://api.anthropic.com/v1/messages';
     private const LIMITS = ['accueil' => 1, 'valorisation' => 1, 'permission' => 1, 'cadre' => 1, 'sans_piege' => 1];
 
-    public static function evaluate(int $teamId, int $caseNo): bool
+    /**
+     * Évalue un essai (case_attempts) puis recopie le meilleur essai dans case_submissions.
+     * Sans numéro d'essai : le dernier essai de la situation.
+     */
+    public static function evaluate(int $teamId, int $caseNo, ?int $attemptNo = null): bool
     {
-        $row = DB::one('SELECT answer FROM case_submissions WHERE team_id = ? AND case_no = ?', [$teamId, $caseNo]);
+        $attemptNo ??= (int) DB::value('SELECT MAX(attempt_no) FROM case_attempts WHERE team_id = ? AND case_no = ?', [$teamId, $caseNo]);
+        $row = DB::one('SELECT answer FROM case_attempts WHERE team_id = ? AND case_no = ? AND attempt_no = ?', [$teamId, $caseNo, $attemptNo]);
         if (!$row) {
             return false;
         }
@@ -29,25 +34,27 @@ final class AiEvaluator
             $raw = self::call(self::systemPrompt($caseNo), $row['answer']);
             $data = self::parse($raw);
         } catch (\Throwable $e) {
-            error_log('[AiEvaluator] équipe ' . $teamId . ' cas ' . $caseNo . ' : ' . $e->getMessage());
+            error_log('[AiEvaluator] équipe ' . $teamId . ' cas ' . $caseNo . ' essai ' . $attemptNo . ' : ' . $e->getMessage());
             DB::run(
-                "UPDATE case_submissions SET ai_status = 'error', ai_raw = ? WHERE team_id = ? AND case_no = ?",
-                [mb_substr($e->getMessage(), 0, 2000), $teamId, $caseNo]
+                "UPDATE case_attempts SET ai_status = 'error', ai_raw = ? WHERE team_id = ? AND case_no = ? AND attempt_no = ?",
+                [mb_substr($e->getMessage(), 0, 2000), $teamId, $caseNo, $attemptNo]
             );
+            Conduite::retain($teamId, $caseNo);
             return false;
         }
 
         DB::run(
-            "UPDATE case_submissions SET ai_status = 'done', ai_raw = ?, crit_accueil = ?, crit_valorise = ?, crit_permission = ?, crit_cadre = ?, crit_piege = ?,
+            "UPDATE case_attempts SET ai_status = 'done', ai_raw = ?, crit_accueil = ?, crit_valorise = ?, crit_permission = ?, crit_cadre = ?, crit_piege = ?,
                ai_score = ?, feedback_ok = ?, feedback_more = ?, alert = ?
-             WHERE team_id = ? AND case_no = ?",
+             WHERE team_id = ? AND case_no = ? AND attempt_no = ?",
             [
                 mb_substr($raw, 0, 4000),
                 $data['accueil'], $data['valorisation'], $data['permission'], $data['cadre'], $data['sans_piege'],
                 $data['score_total'], $data['ce_qui_fonctionne'], $data['pour_aller_plus_loin'], $data['alerte'],
-                $teamId, $caseNo,
+                $teamId, $caseNo, $attemptNo,
             ]
         );
+        Conduite::retain($teamId, $caseNo);
         return true;
     }
 

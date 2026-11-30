@@ -10,6 +10,7 @@ use App\Core\View;
 use App\Models\Participant;
 use App\Models\Team;
 use App\Services\AiEvaluator;
+use App\Services\Conduite;
 use App\Services\Importer;
 use App\Services\Manuel;
 use App\Services\Portrait;
@@ -65,7 +66,10 @@ final class AdminController
             'voitureCount' => (int) DB::value('SELECT COUNT(*) FROM voiture_scores'),
             'codeCount'    => (int) DB::value('SELECT COUNT(*) FROM code_submissions'),
             'casCount'     => (int) DB::value('SELECT COUNT(*) FROM case_submissions'),
-            'casErrors'    => (int) DB::value("SELECT COUNT(*) FROM case_submissions WHERE ai_status <> 'done' AND score_override IS NULL"),
+            'casErrors'    => (int) DB::value(
+                "SELECT COUNT(*) FROM case_attempts a JOIN case_submissions s ON s.team_id = a.team_id AND s.case_no = a.case_no
+                 WHERE a.ai_status <> 'done' AND s.score_override IS NULL"
+            ),
             'leaderboard'  => Scoring::leaderboard(),
         ]);
     }
@@ -405,7 +409,10 @@ final class AdminController
         $no = (int) ($_GET['cas'] ?? 0);
         $sql = 'SELECT s.*, ' . Team::adminLabelSql() . ' AS team_name, ' . Scoring::caseScoreSql() . ' AS final_score FROM case_submissions s JOIN teams t ON t.id = s.team_id';
         $subs = $no ? DB::all($sql . ' WHERE s.case_no = ? ORDER BY final_score DESC', [$no]) : DB::all($sql . ' ORDER BY s.case_no, final_score DESC');
-        $this->render('admin/cas', 'L’épreuve de conduite', ['subs' => $subs, 'cfg' => content('cas')['cas'], 'filter' => $no, 'drivers' => content('drivers'), 'stats' => $this->conduiteStats()]);
+        $this->render('admin/cas', 'L’épreuve de conduite', [
+            'subs' => $subs, 'cfg' => content('cas')['cas'], 'filter' => $no, 'drivers' => content('drivers'), 'stats' => $this->conduiteStats(),
+            'essais' => Conduite::allAttempts(), 'maxEssais' => Conduite::maxAttempts(),
+        ]);
     }
 
     /* ---------- En voiture ! ---------- */
@@ -459,7 +466,8 @@ final class AdminController
         Auth::requireAdmin();
         csrf_check();
         @set_time_limit(90);
-        $ok = AiEvaluator::evaluate((int) $team, (int) $no);
+        $essai = (int) ($_POST['essai'] ?? 0);
+        $ok = AiEvaluator::evaluate((int) $team, (int) $no, $essai > 0 ? $essai : null);
         flash($ok ? 'success' : 'error', $ok ? 'Réponse évaluée par l’IA.' : 'L’appel à l’IA a encore échoué : notez la réponse à la main.');
         redirect('/admin/cas?cas=' . (int) ($_POST['filtre'] ?? 0));
     }
@@ -557,10 +565,10 @@ final class AdminController
                 }
                 break;
             case 'cas.csv':
-                $head = ['situation', 'equipe', 'reponse', 'driver_choisi', 'driver_identifie', 'note_ia_sur_5', 'note_animateur_sur_5', 'note_finale_sur_6', 'ce_qui_fonctionne', 'pour_aller_plus_loin', 'statut_ia'];
-                $rows = array_map(fn ($r) => [$r['case_no'], $r['equipe'], $r['answer'], $drivers[$r['driver_guess']]['nom'] ?? '', $r['driver_ok'] ? 'oui' : 'non',
+                $head = ['situation', 'equipe', 'essais', 'essai_retenu', 'reponse_retenue', 'driver_choisi', 'driver_identifie', 'note_ia_sur_5', 'note_animateur_sur_5', 'note_finale_sur_6', 'ce_qui_fonctionne', 'pour_aller_plus_loin', 'statut_ia'];
+                $rows = array_map(fn ($r) => [$r['case_no'], $r['equipe'], $r['attempts'], $r['best_attempt'], $r['answer'], $drivers[$r['driver_guess']]['nom'] ?? '', $r['driver_ok'] ? 'oui' : 'non',
                     $r['ai_score'], $r['score_override'], $r['final'], $r['feedback_ok'], $r['feedback_more'], $r['ai_status']], DB::all(
-                    'SELECT s.case_no, ' . Team::adminLabelSql() . ' AS equipe, s.answer, s.driver_guess, s.driver_ok, s.ai_score, s.score_override, ' . Scoring::caseScoreSql() . ' AS final, s.feedback_ok, s.feedback_more, s.ai_status
+                    'SELECT s.case_no, ' . Team::adminLabelSql() . ' AS equipe, s.attempts, s.best_attempt, s.answer, s.driver_guess, s.driver_ok, s.ai_score, s.score_override, ' . Scoring::caseScoreSql() . ' AS final, s.feedback_ok, s.feedback_more, s.ai_status
                      FROM case_submissions s JOIN teams t ON t.id = s.team_id ORDER BY s.case_no, t.name'
                 ));
                 break;
@@ -609,6 +617,7 @@ final class AdminController
         $scope = (string) ($_POST['scope'] ?? 'epreuves');
         $pdo = DB::pdo();
         $pdo->exec('DELETE FROM voiture_scores');
+        $pdo->exec('DELETE FROM case_attempts');
         $pdo->exec('DELETE FROM case_submissions');
         $pdo->exec('DELETE FROM code_submissions');
         $pdo->exec('DELETE FROM manual_entries');
@@ -627,7 +636,7 @@ final class AdminController
     private function conduiteStats(): array
     {
         $rows = DB::all(
-            'SELECT case_no, COUNT(*) AS n, AVG(' . Scoring::caseScoreSql() . ') AS moyenne, AVG(driver_ok) AS driver,
+            'SELECT case_no, COUNT(*) AS n, AVG(attempts) AS essais, AVG(' . Scoring::caseScoreSql() . ') AS moyenne, AVG(driver_ok) AS driver,
                     AVG(crit_accueil) AS accueil, AVG(crit_valorise) AS valorise, AVG(crit_permission) AS permission,
                     AVG(crit_cadre) AS cadre, AVG(crit_piege) AS piege
              FROM case_submissions GROUP BY case_no'

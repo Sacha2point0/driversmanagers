@@ -40,6 +40,7 @@ $r->post('/manuel/{driver}', [C\ManuelController::class, 'save']);
 $r->get('/epreuve', [C\ConduiteController::class, 'index']);
 $r->get('/cas/{no}', [C\ConduiteController::class, 'cas']);
 $r->post('/cas/{no}', [C\ConduiteController::class, 'casSubmit']);
+$r->post('/cas/{no}/garder', [C\ConduiteController::class, 'keep']);
 
 // Écran plénière (projection publique, lecture seule)
 $r->get('/pleniere', [C\PleniereController::class, 'index']);

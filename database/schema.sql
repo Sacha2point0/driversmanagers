@@ -96,10 +96,14 @@ CREATE TABLE IF NOT EXISTS manual_validations (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Séquence 5 : l'épreuve de conduite (6 situations rédigées, évaluées par IA, + bonus driver identifié)
+-- Une ligne par équipe et par situation : la réponse retenue (meilleur des 3 essais, historique dans case_attempts).
 CREATE TABLE IF NOT EXISTS case_submissions (
   team_id         INT UNSIGNED NOT NULL,
   case_no         TINYINT UNSIGNED NOT NULL,
   answer          TEXT NOT NULL,
+  attempts        TINYINT UNSIGNED NOT NULL DEFAULT 1, -- essais utilisés
+  best_attempt    TINYINT UNSIGNED NOT NULL DEFAULT 1, -- essai retenu
+  closed          TINYINT(1) NOT NULL DEFAULT 0,       -- l'équipe a gardé sa note : corrigé visible, plus d'essai
   ai_status       ENUM('pending','done','error') NOT NULL DEFAULT 'pending',
   ai_raw          TEXT NULL,
   driver_guess    CHAR(2) NULL,                 -- driver identifié par l'équipe (sp, fp, sf, fe, dt)
@@ -120,4 +124,30 @@ CREATE TABLE IF NOT EXISTS case_submissions (
   PRIMARY KEY (team_id, case_no),
   CONSTRAINT fk_case_team FOREIGN KEY (team_id) REFERENCES teams(id) ON DELETE CASCADE,
   CONSTRAINT fk_case_by FOREIGN KEY (submitted_by) REFERENCES participants(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Chaque essai de l'épreuve de conduite (3 au plus par situation)
+CREATE TABLE IF NOT EXISTS case_attempts (
+  team_id         INT UNSIGNED NOT NULL,
+  case_no         TINYINT UNSIGNED NOT NULL,
+  attempt_no      TINYINT UNSIGNED NOT NULL,
+  answer          TEXT NOT NULL,
+  ai_status       ENUM('pending','done','error') NOT NULL DEFAULT 'pending',
+  ai_raw          TEXT NULL,
+  driver_guess    CHAR(2) NULL,
+  driver_ok       TINYINT(1) NOT NULL DEFAULT 0,
+  crit_accueil    TINYINT UNSIGNED NULL,
+  crit_valorise   TINYINT UNSIGNED NULL,
+  crit_permission TINYINT UNSIGNED NULL,
+  crit_cadre      TINYINT UNSIGNED NULL,
+  crit_piege      TINYINT UNSIGNED NULL,
+  ai_score        TINYINT UNSIGNED NULL,
+  feedback_ok     VARCHAR(400) NULL,
+  feedback_more   VARCHAR(400) NULL,
+  alert           VARCHAR(30) NULL,
+  submitted_by    INT UNSIGNED NULL,
+  submitted_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (team_id, case_no, attempt_no),
+  CONSTRAINT fk_attempt_case FOREIGN KEY (team_id, case_no) REFERENCES case_submissions(team_id, case_no) ON DELETE CASCADE,
+  CONSTRAINT fk_attempt_by FOREIGN KEY (submitted_by) REFERENCES participants(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
